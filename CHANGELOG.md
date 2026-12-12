@@ -3,6 +3,1212 @@
 Every change detected in the [IT Glue API documentation](https://api.itglue.com/developer/) is recorded here,
 newest first. Versions follow the IT Glue product version; see the README for details.
 
+## 1.118.134 - 2026-12-12
+
+IT Glue product version **1.118.134** · [API documentation](https://api.itglue.com/developer/)
+
+**209** operations in total — 0 added, 0 removed, 209 modified.
+
+### Modified endpoints
+- `DELETE /checklists`
+  - response added: `403`
+  - response added: `429`
+- `DELETE /configuration_types/{id}`
+  - response added: `204` No Content
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `DELETE /configurations`
+  - parameter `filter[archived]` (query): description changed
+  - parameter `filter[asset_tag]` (query): description changed
+  - parameter `filter[configuration_status_id]` (query): description changed
+  - parameter `filter[configuration_type_id]` (query): description changed
+  - parameter `filter[contact_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[mac_address]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[rmm_id]` (query): description changed
+  - parameter `filter[rmm_integration_type]` (query): description changed
+  - parameter `filter[serial_number]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `DELETE /configurations/{configuration_id}/relationships/configuration_interfaces/{id}`
+  - parameter `configuration_id` (path): type `string` → `integer`
+  - parameter `configuration_id` (path): description changed
+  - response added: `204` No Content
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `DELETE /contact_types/{id}`
+  - response added: `204` No Content
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `DELETE /contacts`
+  - parameter `filter[contact_type_id]` (query): description changed
+  - parameter `filter[first_name]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[important]` (query): description changed
+  - parameter `filter[last_name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[primary_email]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[title]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `DELETE /document_images/{id}`
+  - response added: `204` No Content
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `DELETE /documents`
+  - body field `data.relationships.attachments.data[].attributes.attachment`: type `string` → `object`
+  - body field `data.relationships.attachments.data[].attributes.attachment`: description changed
+  - response added: `429`
+- `DELETE /documents/{document_id}/relationships/sections/{id}`
+  - response added: `204` No Content
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `DELETE /exports/{id}`
+  - response added: `204` No Content
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `DELETE /flexible_asset_fields/{id}`
+  - response added: `204` No Content
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `DELETE /flexible_asset_types/{flexible_asset_type_id}/relationships/flexible_asset_fields/{id}`
+  - response added: `204` No Content
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `DELETE /flexible_asset_types/{id}`
+  - response added: `204` No Content
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `DELETE /flexible_assets`
+  - parameter `filter[archived]` (query): description changed
+  - parameter `filter[flexible_asset_type_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `DELETE /flexible_assets/{id}`
+  - response added: `204` No Content
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `DELETE /groups/{id}`
+  - response added: `403`
+  - response added: `429`
+- `DELETE /locations`
+  - parameter `filter[city]` (query): description changed
+  - parameter `filter[country_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[region_id]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `DELETE /organization_statuses/{id}`
+  - response added: `204` No Content
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `DELETE /organization_types/{id}`
+  - response added: `204` No Content
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `DELETE /organizations`
+  - parameter `filter[created_at]` (query): description changed
+  - parameter `filter[exclude][id]` (query): description changed
+  - parameter `filter[exclude][name]` (query): description changed
+  - parameter `filter[exclude][organization_status_id]` (query): description changed
+  - parameter `filter[exclude][organization_type_id]` (query): description changed
+  - parameter `filter[group_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[my_glue_account_id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_status_id]` (query): description changed
+  - parameter `filter[organization_type_id]` (query): description changed
+  - parameter `filter[primary]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[updated_at]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `DELETE /organizations/{organization_id}/relationships/checklists`
+  - response added: `403`
+  - response added: `429`
+- `DELETE /organizations/{organization_id}/relationships/configurations`
+  - parameter `organization_id` (path): type `string` → `integer`
+  - parameter `organization_id` (path): description changed
+  - parameter `filter[archived]` (query): description changed
+  - parameter `filter[asset_tag]` (query): description changed
+  - parameter `filter[configuration_status_id]` (query): description changed
+  - parameter `filter[configuration_type_id]` (query): description changed
+  - parameter `filter[contact_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[mac_address]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[rmm_id]` (query): description changed
+  - parameter `filter[rmm_integration_type]` (query): description changed
+  - parameter `filter[serial_number]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `DELETE /organizations/{organization_id}/relationships/contacts`
+  - parameter `filter[contact_type_id]` (query): description changed
+  - parameter `filter[first_name]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[important]` (query): description changed
+  - parameter `filter[last_name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[primary_email]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[title]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `DELETE /organizations/{organization_id}/relationships/document_folders`
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[parent_id]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `DELETE /organizations/{organization_id}/relationships/documents`
+  - body field `data.relationships.attachments.data[].attributes.attachment`: type `string` → `object`
+  - body field `data.relationships.attachments.data[].attributes.attachment`: description changed
+  - response added: `429`
+- `DELETE /organizations/{organization_id}/relationships/locations/{id}`
+  - parameter `id` (path): type `string` → `integer`
+  - parameter `organization_id` (path): type `string` → `integer`
+  - parameter `organization_id` (path): description changed
+  - parameter `filter[city]` (query): description changed
+  - parameter `filter[country_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[region_id]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `DELETE /organizations/{organization_id}/relationships/password_folders`
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[parent_id]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `DELETE /organizations/{organization_id}/relationships/passwords/{id}`
+  - parameter `id` (path): type `string` → `integer`
+  - parameter `filter[archived]` (query): description changed
+  - parameter `filter[cached_resource_name]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[password_category_id]` (query): description changed
+  - parameter `filter[password_folder_id]` (query): description changed
+  - parameter `filter[url]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `DELETE /passwords`
+  - parameter `filter[archived]` (query): description changed
+  - parameter `filter[cached_resource_name]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[password_category_id]` (query): description changed
+  - parameter `filter[password_folder_id]` (query): description changed
+  - parameter `filter[url]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `DELETE /passwords/{id}`
+  - response added: `204` No Content
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `DELETE /{resource_type}/{resource_id}/relationships/attachments`
+  - response added: `403`
+  - response added: `429`
+- `DELETE /{resource_type}/{resource_id}/relationships/related_items`
+  - response added: `403`
+  - response added: `429`
+- `DELETE /{resource_type}/{resource_id}/relationships/resource_accesses`
+  - response added: `403`
+  - response added: `429`
+- `GET /checklists`
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /checklists/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /configuration_interfaces/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /configuration_statuses`
+  - parameter `filter[name]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /configuration_statuses/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /configuration_types`
+  - parameter `filter[name]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /configuration_types/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /configurations`
+  - parameter `filter[archived]` (query): description changed
+  - parameter `filter[asset_tag]` (query): description changed
+  - parameter `filter[configuration_status_id]` (query): description changed
+  - parameter `filter[configuration_type_id]` (query): description changed
+  - parameter `filter[contact_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[mac_address]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[rmm_id]` (query): description changed
+  - parameter `filter[rmm_integration_type]` (query): description changed
+  - parameter `filter[serial_number]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /configurations/{configuration_id}/relationships/configuration_interfaces`
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[ip_address]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /configurations/{configuration_id}/relationships/configuration_interfaces/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /configurations/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /contact_types`
+  - parameter `filter[name]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /contact_types/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /contacts`
+  - parameter `filter[contact_type_id]` (query): description changed
+  - parameter `filter[first_name]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[important]` (query): description changed
+  - parameter `filter[last_name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[primary_email]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[title]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /contacts/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /countries`
+  - parameter `filter[iso]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /countries/{country_id}/relationships/regions`
+  - parameter `filter[country_id]` (query): description changed
+  - parameter `filter[iso]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /countries/{country_id}/relationships/regions/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /countries/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /document_images/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /documents/{document_id}/relationships/sections`
+  - parameter `filter[document_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[resource_type]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /documents/{document_id}/relationships/sections/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /documents/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /domains`
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /expirations`
+  - parameter `filter[description]` (query): description changed
+  - parameter `filter[expiration_date]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[range][expiration_date]` (query): description changed
+  - parameter `filter[resource_id]` (query): description changed
+  - parameter `filter[resource_name]` (query): description changed
+  - parameter `filter[resource_type_name]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /expirations/{id}`
+  - parameter `id` (path): type `string` → `integer`
+  - response added: `403`
+  - response added: `429`
+- `GET /exports`
+  - parameter `filter[id]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /exports/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /flexible_asset_fields/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /flexible_asset_types`
+  - parameter `filter[enabled]` (query): description changed
+  - parameter `filter[icon]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /flexible_asset_types/{flexible_asset_type_id}/relationships/flexible_asset_fields`
+  - parameter `filter[id]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /flexible_asset_types/{flexible_asset_type_id}/relationships/flexible_asset_fields/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /flexible_asset_types/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /flexible_assets`
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /flexible_assets/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /groups`
+  - parameter `filter[name]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /groups/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /locations`
+  - parameter `filter[city]` (query): description changed
+  - parameter `filter[country_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[region_id]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /locations/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /logs`
+  - parameter `filter[created_at]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /manufacturers`
+  - parameter `filter[name]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /manufacturers/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /manufacturers/{manufacturer_id}/relationships/models`
+  - parameter `filter[id]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /manufacturers/{manufacturer_id}/relationships/models/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /models`
+  - parameter `filter[id]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /models/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /operating_systems`
+  - parameter `filter[name]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /operating_systems/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /organization_statuses`
+  - parameter `filter[name]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organization_statuses/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /organization_types`
+  - parameter `filter[name]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organization_types/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations`
+  - parameter `filter[created_at]` (query): description changed
+  - parameter `filter[exclude][id]` (query): description changed
+  - parameter `filter[exclude][name]` (query): description changed
+  - parameter `filter[exclude][organization_status_id]` (query): description changed
+  - parameter `filter[exclude][organization_type_id]` (query): description changed
+  - parameter `filter[group_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[my_glue_account_id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_status_id]` (query): description changed
+  - parameter `filter[organization_type_id]` (query): description changed
+  - parameter `filter[primary]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[range][my_glue_account_id]` (query): type `integer` → `string`
+  - parameter `filter[range][my_glue_account_id]` (query): description changed
+  - parameter `filter[updated_at]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/checklists`
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/checklists/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/configurations`
+  - parameter `filter[archived]` (query): description changed
+  - parameter `filter[asset_tag]` (query): description changed
+  - parameter `filter[configuration_status_id]` (query): description changed
+  - parameter `filter[configuration_type_id]` (query): description changed
+  - parameter `filter[contact_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[mac_address]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[rmm_id]` (query): description changed
+  - parameter `filter[rmm_integration_type]` (query): description changed
+  - parameter `filter[serial_number]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/configurations/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/contacts`
+  - parameter `filter[contact_type_id]` (query): description changed
+  - parameter `filter[first_name]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[important]` (query): description changed
+  - parameter `filter[last_name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[primary_email]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[title]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/contacts/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/document_folders`
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[parent_id]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - parameter `with_total_documents_count` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/document_folders/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - parameter `with_total_documents_count` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/documents`
+  - parameter `filter[archived]` (query): description changed
+  - parameter `filter[document_folder_id]` (query): description changed
+  - parameter `filter[document_id]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/documents/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/domains`
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/expirations`
+  - parameter `filter[description]` (query): description changed
+  - parameter `filter[expiration_date]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[range][expiration_date]` (query): description changed
+  - parameter `filter[resource_id]` (query): description changed
+  - parameter `filter[resource_name]` (query): description changed
+  - parameter `filter[resource_type_name]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/expirations/{id}`
+  - parameter `id` (path): type `string` → `integer`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/locations`
+  - parameter `filter[city]` (query): description changed
+  - parameter `filter[country_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[region_id]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/locations/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/password_folders`
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[parent_id]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - parameter `with_total_passwords_count` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/password_folders/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - parameter `with_total_passwords_count` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/passwords`
+  - parameter `filter[archived]` (query): description changed
+  - parameter `filter[cached_resource_name]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[password_category_id]` (query): description changed
+  - parameter `filter[password_folder_id]` (query): description changed
+  - parameter `filter[url]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /organizations/{organization_id}/relationships/passwords/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /password_categories`
+  - parameter `filter[name]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /password_categories/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /passwords`
+  - parameter `filter[archived]` (query): description changed
+  - parameter `filter[cached_resource_name]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[password_category_id]` (query): description changed
+  - parameter `filter[password_folder_id]` (query): description changed
+  - parameter `filter[url]` (query): description changed
+  - parameter `include` (query): type `string` → `array`
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /passwords/{id}`
+  - parameter `include` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /platforms`
+  - parameter `filter[name]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /platforms/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /regions`
+  - parameter `filter[country_id]` (query): description changed
+  - parameter `filter[iso]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /regions/{id}`
+  - response added: `403`
+  - response added: `429`
+- `GET /user_metrics`
+  - parameter `filter[date]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[resource_type]` (query): description changed
+  - parameter `filter[user_id]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /users`
+  - parameter `filter[email]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[role_name]` (query): description changed
+  - parameter `filter[salesforce_id]` (query): description changed
+  - parameter `sort` (query): type `string` → `array`
+  - response added: `403`
+  - response added: `429`
+- `GET /users/{id}`
+  - parameter `check_authorization` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `GET /{resource_type}/{resource_id}/relationships/attachments`
+  - response added: `403`
+  - response added: `429`
+- `GET /{resource_type}/{resource_id}/relationships/attachments/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /checklists`
+  - body field `data[].attributes.checklist_template_id`: description changed
+  - response added: `403`
+  - response added: `429`
+- `PATCH /checklists/{id}`
+  - parameter `id` (path): type `string` → `integer`
+  - body field `data.attributes.checklist_template_id`: description changed
+  - response added: `403`
+  - response added: `429`
+- `PATCH /configuration_interfaces`
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[ip_address]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `PATCH /configuration_interfaces/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /configuration_statuses/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /configuration_types/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /configurations`
+  - parameter `filter[archived]` (query): description changed
+  - parameter `filter[asset_tag]` (query): description changed
+  - parameter `filter[configuration_status_id]` (query): description changed
+  - parameter `filter[configuration_type_id]` (query): description changed
+  - parameter `filter[contact_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[mac_address]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[rmm_id]` (query): description changed
+  - parameter `filter[rmm_integration_type]` (query): description changed
+  - parameter `filter[serial_number]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `PATCH /configurations/{configuration_id}/relationships/configuration_interfaces/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /configurations/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /contact_types/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /contacts`
+  - parameter `filter[contact_type_id]` (query): description changed
+  - parameter `filter[first_name]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[important]` (query): description changed
+  - parameter `filter[last_name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[primary_email]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[title]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `PATCH /contacts/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /document_folders`
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[parent_id]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `PATCH /documents`
+  - parameter removed: `organization_id` (query)
+  - response added: `429`
+- `PATCH /documents/{document_id}/relationships/sections/{id}`
+  - parameter `id` (path): type `string` → `integer`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /documents/{id}`
+  - parameter `id` (path): type `string` → `integer`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /documents/{id}/publish`
+  - response added: `429`
+- `PATCH /flexible_asset_fields`
+  - parameter `filter[id]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `PATCH /flexible_asset_fields/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /flexible_asset_types/{flexible_asset_type_id}/relationships/flexible_asset_fields/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /flexible_asset_types/{id}`
+  - body field added: `data.attributes.fields[].decimals` (optional)
+  - body field added: `data.attributes.fields[].default_value` (optional)
+  - body field added: `data.attributes.fields[].expiration` (optional)
+  - body field added: `data.attributes.fields[].flexible_asset_type_id` (optional)
+  - body field added: `data.attributes.fields[].hint` (optional)
+  - body field added: `data.attributes.fields[].id` (optional)
+  - body field added: `data.attributes.fields[].kind` (optional)
+  - body field added: `data.attributes.fields[].name` (optional)
+  - body field added: `data.attributes.fields[].order` (optional)
+  - body field added: `data.attributes.fields[].required` (optional)
+  - body field added: `data.attributes.fields[].show_in_list` (optional)
+  - body field added: `data.attributes.fields[].tag_type` (optional)
+  - body field added: `data.attributes.fields[].use_for_title` (optional)
+  - body field removed: `data.attributes.fields.decimals`
+  - body field removed: `data.attributes.fields.default_value`
+  - body field removed: `data.attributes.fields.expiration`
+  - body field removed: `data.attributes.fields.flexible_asset_type_id`
+  - body field removed: `data.attributes.fields.hint`
+  - body field removed: `data.attributes.fields.id`
+  - body field removed: `data.attributes.fields.kind`
+  - body field removed: `data.attributes.fields.name`
+  - body field removed: `data.attributes.fields.order`
+  - body field removed: `data.attributes.fields.required`
+  - body field removed: `data.attributes.fields.show_in_list`
+  - body field removed: `data.attributes.fields.tag_type`
+  - body field removed: `data.attributes.fields.use_for_title`
+  - body field `data.attributes.fields`: type `object` → `array`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /flexible_assets`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /flexible_assets/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /groups`
+  - parameter `filter[name]` (query): description changed
+  - body field added: `data[].attributes` (required)
+  - body field added: `data[].attributes.auto_add_new_organizations` (optional)
+  - body field added: `data[].attributes.description` (optional)
+  - body field added: `data[].attributes.hide_from_my_glue` (optional)
+  - body field added: `data[].attributes.id` (optional)
+  - body field added: `data[].attributes.name` (optional)
+  - body field added: `data[].type` (required)
+  - body field removed: `data.attributes`
+  - body field removed: `data.attributes.auto_add_new_organizations`
+  - body field removed: `data.attributes.description`
+  - body field removed: `data.attributes.hide_from_my_glue`
+  - body field removed: `data.attributes.id`
+  - body field removed: `data.attributes.name`
+  - body field removed: `data.type`
+  - body field `data`: type `object` → `array`
+  - response added: `429`
+- `PATCH /groups/{id}`
+  - parameter `id` (path): type `string` → `integer`
+  - response added: `429`
+- `PATCH /locations`
+  - parameter `filter[city]` (query): description changed
+  - parameter `filter[country_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_id]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[region_id]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `PATCH /locations/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /manufacturers/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /manufacturers/{manufacturer_id}/relationships/models/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /models`
+  - parameter `filter[id]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `PATCH /models/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /organization_statuses/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /organization_types/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /organizations`
+  - parameter `filter[created_at]` (query): description changed
+  - parameter `filter[exclude][id]` (query): description changed
+  - parameter `filter[exclude][name]` (query): description changed
+  - parameter `filter[exclude][organization_status_id]` (query): description changed
+  - parameter `filter[exclude][organization_type_id]` (query): description changed
+  - parameter `filter[group_id]` (query): description changed
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[my_glue_account_id]` (query): description changed
+  - parameter `filter[name]` (query): description changed
+  - parameter `filter[organization_status_id]` (query): description changed
+  - parameter `filter[organization_type_id]` (query): description changed
+  - parameter `filter[primary]` (query): description changed
+  - parameter `filter[psa_id]` (query): description changed
+  - parameter `filter[psa_integration_type]` (query): description changed
+  - parameter `filter[updated_at]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `PATCH /organizations/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /organizations/{organization_id}/relationships/checklists`
+  - body field `data[].attributes.checklist_template_id`: description changed
+  - response added: `403`
+  - response added: `429`
+- `PATCH /organizations/{organization_id}/relationships/checklists/{id}`
+  - parameter `id` (path): type `string` → `integer`
+  - body field `data.attributes.checklist_template_id`: description changed
+  - response added: `403`
+  - response added: `429`
+- `PATCH /organizations/{organization_id}/relationships/configurations/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /organizations/{organization_id}/relationships/contacts/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /organizations/{organization_id}/relationships/document_folders/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /organizations/{organization_id}/relationships/documents/{id}`
+  - parameter `id` (path): type `string` → `integer`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /organizations/{organization_id}/relationships/documents/{id}/publish`
+  - response added: `429`
+- `PATCH /organizations/{organization_id}/relationships/locations/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /organizations/{organization_id}/relationships/password_folders/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /organizations/{organization_id}/relationships/passwords/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /password_categories/{id}`
+  - parameter `id` (path): type `string` → `integer`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /password_folders`
+  - parameter `filter[id]` (query): description changed
+  - parameter `filter[parent_id]` (query): description changed
+  - response added: `403`
+  - response added: `429`
+- `PATCH /passwords`
+  - parameter added: `copilot_smart_assist` (query, optional)
+  - body field removed: `data.copilot_smart_assist`
+  - body field `data`: type `object` → `array`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /passwords/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /users`
+  - body field added: `data[].attributes` (required)
+  - body field added: `data[].attributes.all_organizations` (optional)
+  - body field added: `data[].attributes.id` (required)
+  - body field added: `data[].type` (required)
+  - body field removed: `data.attributes`
+  - body field removed: `data.attributes.all_organizations`
+  - body field removed: `data.attributes.id`
+  - body field removed: `data.type`
+  - body field `data`: type `object` → `array`
+  - response added: `429`
+- `PATCH /users/{id}`
+  - response added: `403`
+  - response added: `429`
+- `PATCH /{resource_type}/{resource_id}/relationships/attachments/{id}`
+  - parameter removed: `data[attributes][id]` (query)
+  - parameter `id` (path): type `string` → `integer`
+  - parameter `id` (path): description changed
+  - body field added: `data.attributes.id` (required)
+  - response added: `403`
+  - response added: `429`
+- `PATCH /{resource_type}/{resource_id}/relationships/related_items/{id}`
+  - parameter removed: `data[attributes][id]` (query)
+  - parameter `id` (path): type `string` → `integer`
+  - body field added: `data.attributes.id` (required)
+  - response added: `403`
+  - response added: `429`
+- `PATCH /{resource_type}/{resource_id}/relationships/resource_accesses`
+  - response added: `403`
+  - response added: `429`
+- `POST /configuration_interfaces`
+  - response added: `403`
+  - response added: `429`
+- `POST /configuration_statuses`
+  - response added: `403`
+  - response added: `429`
+- `POST /configuration_types`
+  - response added: `403`
+  - response added: `429`
+- `POST /configurations`
+  - response added: `403`
+  - response added: `429`
+- `POST /configurations/{configuration_id}/relationships/configuration_interfaces`
+  - body field `data`: type `object` → `object | array`
+  - response added: `403`
+  - response added: `429`
+- `POST /contact_types`
+  - response added: `403`
+  - response added: `429`
+- `POST /contacts`
+  - response added: `403`
+  - response added: `429`
+- `POST /document_images`
+  - response added: `403`
+  - response added: `429`
+- `POST /documents`
+  - body field `data`: type `object` → `object | array`
+  - body field `data.relationships.attachments.data[].attributes.attachment`: type `string` → `object`
+  - body field `data.relationships.attachments.data[].attributes.attachment`: description changed
+  - response added: `429`
+- `POST /documents/{document_id}/relationships/sections`
+  - response added: `403`
+  - response added: `429`
+- `POST /exports`
+  - response added: `403`
+  - response added: `429`
+- `POST /flexible_asset_fields`
+  - response added: `403`
+  - response added: `429`
+- `POST /flexible_asset_types`
+  - body field added: `data.attributes.fields[].decimals` (optional)
+  - body field added: `data.attributes.fields[].default_value` (optional)
+  - body field added: `data.attributes.fields[].expiration` (optional)
+  - body field added: `data.attributes.fields[].flexible_asset_type_id` (required)
+  - body field added: `data.attributes.fields[].hint` (optional)
+  - body field added: `data.attributes.fields[].id` (optional)
+  - body field added: `data.attributes.fields[].kind` (required)
+  - body field added: `data.attributes.fields[].name` (required)
+  - body field added: `data.attributes.fields[].order` (required)
+  - body field added: `data.attributes.fields[].required` (optional)
+  - body field added: `data.attributes.fields[].show_in_list` (optional)
+  - body field added: `data.attributes.fields[].tag_type` (optional)
+  - body field added: `data.attributes.fields[].use_for_title` (optional)
+  - body field removed: `data.attributes.fields.decimals`
+  - body field removed: `data.attributes.fields.default_value`
+  - body field removed: `data.attributes.fields.expiration`
+  - body field removed: `data.attributes.fields.flexible_asset_type_id`
+  - body field removed: `data.attributes.fields.hint`
+  - body field removed: `data.attributes.fields.id`
+  - body field removed: `data.attributes.fields.kind`
+  - body field removed: `data.attributes.fields.name`
+  - body field removed: `data.attributes.fields.order`
+  - body field removed: `data.attributes.fields.required`
+  - body field removed: `data.attributes.fields.show_in_list`
+  - body field removed: `data.attributes.fields.tag_type`
+  - body field removed: `data.attributes.fields.use_for_title`
+  - body field `data.attributes.fields`: type `object` → `array`
+  - response added: `403`
+  - response added: `429`
+- `POST /flexible_asset_types/{flexible_asset_type_id}/relationships/flexible_asset_fields`
+  - body field `data`: type `object` → `object | array`
+  - response added: `403`
+  - response added: `429`
+- `POST /flexible_assets`
+  - response added: `403`
+  - response added: `429`
+- `POST /groups`
+  - response added: `429`
+- `POST /locations`
+  - response added: `201` Created
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `POST /manufacturers`
+  - response added: `403`
+  - response added: `429`
+- `POST /manufacturers/{manufacturer_id}/relationships/models`
+  - response added: `403`
+  - response added: `429`
+- `POST /models`
+  - response added: `403`
+  - response added: `429`
+- `POST /organization_statuses`
+  - response added: `403`
+  - response added: `429`
+- `POST /organization_types`
+  - response added: `403`
+  - response added: `429`
+- `POST /organizations`
+  - response added: `403`
+  - response added: `429`
+- `POST /organizations/{organization_id}/relationships/configurations`
+  - body field `data`: type `object` → `object | array`
+  - response added: `403`
+  - response added: `429`
+- `POST /organizations/{organization_id}/relationships/contacts`
+  - body field `data`: type `object` → `object | array`
+  - response added: `403`
+  - response added: `429`
+- `POST /organizations/{organization_id}/relationships/document_folders`
+  - body field `data`: type `object` → `object | array`
+  - response added: `403`
+  - response added: `429`
+- `POST /organizations/{organization_id}/relationships/documents`
+  - body field `data`: type `object` → `object | array`
+  - body field `data.relationships.attachments.data[].attributes.attachment`: type `string` → `object`
+  - body field `data.relationships.attachments.data[].attributes.attachment`: description changed
+  - response added: `429`
+- `POST /organizations/{organization_id}/relationships/flexible_assets`
+  - summary changed
+  - parameter `organization_id` (path): type `string` → `integer`
+  - body field `data`: type `object` → `object | array`
+  - response added: `403`
+  - response added: `429`
+- `POST /organizations/{organization_id}/relationships/locations`
+  - response added: `201` Created
+  - response added: `403`
+  - response added: `429`
+  - response removed: `200`
+- `POST /organizations/{organization_id}/relationships/password_folders`
+  - body field `data`: type `object` → `object | array`
+  - response added: `403`
+  - response added: `429`
+- `POST /organizations/{organization_id}/relationships/passwords`
+  - body field `data`: type `object` → `object | array`
+  - response added: `403`
+  - response added: `429`
+- `POST /password_categories`
+  - response added: `403`
+  - response added: `429`
+- `POST /passwords`
+  - response added: `403`
+  - response added: `429`
+- `POST /{resource_type}/{resource_id}/relationships/attachments`
+  - body field `data`: type `object` → `object | array`
+  - body field `data.attributes.attachment`: type `string` → `object`
+  - body field `data.attributes.attachment`: description changed
+  - response added: `403`
+  - response added: `429`
+- `POST /{resource_type}/{resource_id}/relationships/related_items`
+  - parameter removed: `data[attributes][id]` (query)
+  - body field added: `data.attributes.id` (required)
+  - body field `data`: type `object` → `object | array`
+  - response added: `403`
+  - response added: `429`
+- `POST /{resource_type}/{resource_id}/relationships/resource_accesses`
+  - body field `data`: type `object` → `object | array`
+  - response added: `403`
+  - response added: `429`
+
+### Other changes
+- `components` section of the spec changed
+- `info` section of the spec changed
+
 ## 1.118.132.20261126 - 2026-11-26
 
 IT Glue product version **1.118.132** · [API documentation](https://api.itglue.com/developer/)
