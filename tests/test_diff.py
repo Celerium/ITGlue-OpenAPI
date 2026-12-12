@@ -38,25 +38,40 @@ def test_added_and_removed_operations(developer_html):
 
 def test_parameter_and_body_changes_are_described(developer_html):
     old, new = make_specs(developer_html)
-    operation = new["paths"]["/passwords"]["post"]
+    nested = "/organizations/{organization_id}/relationships/passwords"
+    operation = new["paths"][nested]["post"]
     operation["parameters"].append(
         {"name": "otp", "in": "query", "required": True, "schema": {"type": "string"}}
     )
     attributes = operation["requestBody"]["content"]["application/vnd.api+json"]["schema"]["properties"][
         "data"
-    ]["properties"]["attributes"]
+    ]["oneOf"][0]["properties"]["attributes"]
     attributes["properties"]["name"]["type"] = "integer"
     del attributes["properties"]["url"]
-    new["paths"]["/passwords"]["get"]["responses"]["429"] = {"description": "Too Many Requests"}
+    new["paths"]["/passwords"]["get"]["responses"]["418"] = {"description": "I'm a teapot"}
 
     diff = diff_specs(old, new)
 
-    assert diff.changed["POST /passwords"] == [
+    # Bulk-capable bodies are `oneOf` [object, array]; field changes are tracked on the object variant.
+    assert diff.changed[f"POST {nested}"] == [
         "parameter added: `otp` (query, required)",
         "body field removed: `data.attributes.url`",
         "body field `data.attributes.name`: type `string` → `integer`",
     ]
-    assert diff.changed["GET /passwords"] == ["response added: `429` Too Many Requests"]
+    assert diff.changed["GET /passwords"] == ["response added: `418` I'm a teapot"]
+
+
+def test_bulk_create_toggle_is_described(developer_html):
+    old, new = make_specs(developer_html)
+    nested = "/organizations/{organization_id}/relationships/passwords"
+    properties = new["paths"][nested]["post"]["requestBody"]["content"]["application/vnd.api+json"]["schema"][
+        "properties"
+    ]
+    properties["data"] = properties["data"]["oneOf"][0]
+
+    assert diff_specs(old, new).changed[f"POST {nested}"] == [
+        "body field `data`: type `object | array` → `object`"
+    ]
 
 
 def test_top_level_changes_outside_paths_are_reported(developer_html):

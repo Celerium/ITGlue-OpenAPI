@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import re
 from dataclasses import dataclass, field
 from typing import Any
@@ -12,6 +13,80 @@ from .parser import PATH_PARAMETER_PATTERN, Documentation, Param, Route, Section
 METHOD_ORDER = ("get", "post", "put", "patch", "delete")
 BODY_METHODS = frozenset({"post", "put", "patch", "delete"})
 ACTION_NAMES = {"index": "list", "show": "get", "destroy": "delete", "bulk_destroy": "bulk_delete"}
+SUCCESS_DESCRIPTIONS = {"201": "Created", "204": "No Content"}
+NESTED_ONLY_PHRASE = "nested relationships route"
+GLOBAL_ERRORS = {
+    "403": "Forbidden: missing or invalid API key",
+    "429": "Too Many Requests: rate limit is 3000 requests per 5 minutes",
+}
+# Documented error descriptions equal to these are replaced by a shared `components/responses` entry.
+ERROR_PHRASES = {
+    "400": "Bad Request",
+    "401": "Unauthorized",
+    "403": "Forbidden",
+    "404": "Not Found",
+    "415": "Unsupported Media Type",
+    "422": "Unprocessable Entity",
+    "423": "Locked",
+    "429": "Too Many Requests",
+}
+PAGE_BOUNDS = {"page[size]": {"minimum": 1, "maximum": 1000}, "page[number]": {"minimum": 1}}
+SCHEMA_REF = "#/components/schemas/"
+RESPONSE_REF = "#/components/responses/"
+
+COMPONENT_SCHEMAS: dict[str, dict] = {
+    "JsonApiResource": {
+        "type": "object",
+        "properties": {
+            "id": {"type": "string"},
+            "type": {"type": "string"},
+            "attributes": {"type": "object", "additionalProperties": True},
+            "relationships": {"type": "object", "additionalProperties": True},
+            "links": {"type": "object", "additionalProperties": True},
+        },
+    },
+    "JsonApiDocument": {
+        "type": "object",
+        "properties": {
+            "data": {
+                "oneOf": [
+                    {"$ref": f"{SCHEMA_REF}JsonApiResource"},
+                    {"type": "array", "items": {"$ref": f"{SCHEMA_REF}JsonApiResource"}},
+                ]
+            },
+            "included": {"type": "array", "items": {"$ref": f"{SCHEMA_REF}JsonApiResource"}},
+            "meta": {"type": "object", "additionalProperties": True},
+            "links": {"type": "object", "additionalProperties": True},
+        },
+    },
+    "JsonApiCollection": {
+        "type": "object",
+        "properties": {
+            "data": {"type": "array", "items": {"$ref": f"{SCHEMA_REF}JsonApiResource"}},
+            "included": {"type": "array", "items": {"$ref": f"{SCHEMA_REF}JsonApiResource"}},
+            "meta": {"type": "object", "additionalProperties": True},
+            "links": {"type": "object", "additionalProperties": True},
+        },
+    },
+    "JsonApiErrors": {
+        "type": "object",
+        "properties": {
+            "errors": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "status": {"type": "string"},
+                        "title": {"type": "string"},
+                        "detail": {"type": "string"},
+                        "source": {"type": "object", "additionalProperties": True},
+                    },
+                },
+            }
+        },
+    },
+}
+ERROR_CONTENT = {CONTENT_TYPE: {"schema": {"$ref": f"{SCHEMA_REF}JsonApiErrors"}}}
 
 DESCRIPTION = f"""\
 Unofficial, best-effort OpenAPI specification generated from the official IT Glue developer documentation. \
@@ -65,19 +140,24 @@ class BodyNode:
 
     def to_schema(self) -> dict:
         schema: dict = {}
+        items, children = self.items, self.children
         if self.param is not None:
             schema = with_nullable(self.param.schema, self.param.nullable)
             if self.param.description:
                 schema["description"] = self.param.description
-        if self.items is not None:
+            # Arrays documented without `[_]` describe their elements via the children.
+            if items is None and children and self.param.schema.get("type") == "array":
+                items, children = BodyNode(children=children), {}
+        if items is not None:
             schema["type"] = "array"
-            schema["items"] = self.items.to_schema()
+            schema["items"] = items.to_schema()
         elif schema.get("type") == "array":
             schema.setdefault("items", {})
-        if self.children:
+        if children:
             schema["type"] = "object"
-            schema["properties"] = {name: node.to_schema() for name, node in self.children.items()}
-            required = [name for name, node in self.children.items() if node.required]
+            schema.pop("items", None)
+            schema["properties"] = {name: node.to_schema() for name, node in children.items()}
+            required = [name for name, node in children.items() if node.required]
             if required:
                 schema["required"] = required
         elif not schema:
@@ -85,7 +165,7 @@ class BodyNode:
         return schema
 
 
-def build_request_body(params: list[Param]) -> dict | None:
+def build_request_body(params: list[Param], bulk: bool = False) -> dict | None:
     body_params = [param for param in params if param.location == "body"]
     if not body_params:
         return None
@@ -104,21 +184,65 @@ def build_request_body(params: list[Param]) -> dict | None:
 
     data = root.children["data"]
     required = data.required if data.param else any(child.required for child in data.children.values())
+    data_schema = data.to_schema()
+    if bulk and data_schema.get("type") != "array":
+        data_schema = {"oneOf": [data_schema, {"type": "array", "items": copy.deepcopy(data_schema)}]}
     return {
         "required": required,
         "content": {
             CONTENT_TYPE: {
-                "schema": {"type": "object", "properties": {"data": data.to_schema()}, "required": ["data"]}
+                "schema": {"type": "object", "properties": {"data": data_schema}, "required": ["data"]}
             }
         },
     }
 
 
-def build_parameters(params: list[Param], route: Route, route_paths: list[str]) -> list[dict]:
+class PathParamIndex:
+    """Documented path parameters across all sections, so sibling operations can reuse them."""
+
+    def __init__(self, sections: list[Section]) -> None:
+        self.by_path: dict[tuple[str, str], tuple[dict, str]] = {}
+        by_name: dict[str, list[dict]] = {}
+        for section in sections:
+            for route in section.routes:
+                in_path = path_parameters(route.path)
+                for param in section.params:
+                    if param.location == "url" and param.name in in_path:
+                        schema = with_nullable(param.schema, param.nullable)
+                        self.by_path.setdefault(
+                            (to_openapi_path(route.path), param.name), (schema, param.description)
+                        )
+                        by_name.setdefault(param.name, []).append(schema)
+        # A name is only a safe fallback when every documentation of it agrees.
+        self.by_name = {
+            name: schemas[0] for name, schemas in by_name.items() if all(s == schemas[0] for s in schemas)
+        }
+
+    def lookup(self, path: str, name: str) -> tuple[dict, str] | None:
+        if (path, name) in self.by_path:
+            return self.by_path[(path, name)]
+        return (self.by_name[name], "") if name in self.by_name else None
+
+
+def is_dropped_hash(param: Param, query_names: list[str]) -> bool:
+    """`filter` / `page` hashes are redundant once their `filter[id]` style children exist."""
+    return param.schema.get("type") == "object" and any(
+        other.startswith(f"{param.name}[") for other in query_names
+    )
+
+
+def build_parameters(
+    params: list[Param], route: Route, route_paths: list[str], path_index: PathParamIndex | None = None
+) -> list[dict]:
     in_path = set(path_parameters(route.path))
     in_other_routes = {name for path in route_paths for name in path_parameters(path)} - in_path
     documented = {param.name: param for param in params}
     query_names = [param.name for param in params if param.location in ("query", "url")]
+    dropped_hashes = {
+        param.name: param.description
+        for param in params
+        if param.location == "query" and is_dropped_hash(param, query_names)
+    }
 
     result: dict[tuple[str, str], dict] = {}
     for param in params:
@@ -126,27 +250,39 @@ def build_parameters(params: list[Param], route: Route, route_paths: list[str]) 
             continue
         if param.name in in_path:
             location = "path"
-        elif param.location == "url" and param.name in in_other_routes:
+        elif param.location == "url" and (
+            param.name in in_other_routes or NESTED_ONLY_PHRASE in param.description.lower()
+        ):
             continue
         else:
             location = "query"
-        # `filter` / `page` hashes are redundant once their `filter[id]` style children exist.
-        if (
-            location == "query"
-            and param.schema.get("type") == "object"
-            and any(other.startswith(f"{param.name}[") for other in query_names)
-        ):
+        if location == "query" and param.name in dropped_hashes:
             continue
+
+        schema, description = with_nullable(param.schema, param.nullable), param.description
+        if location == "query":
+            parents = [name for name in dropped_hashes if param.name.startswith(f"{name}[")]
+            direct_parent = param.name.rsplit("[", 1)[0]
+            if direct_parent in dropped_hashes and direct_parent.endswith("[range]"):
+                schema = with_nullable({"type": "string"}, param.nullable)
+            for parent in parents:
+                note = dropped_hashes[parent]
+                if note and note not in description:
+                    description = f"{description}\n\n{note}" if description else note
+            if schema.get("type") == "integer" and param.name in PAGE_BOUNDS:
+                schema = {**PAGE_BOUNDS[param.name], **schema}
 
         key = (location, param.name)
         entry = {
             "name": param.name,
             "in": location,
             "required": location == "path" or param.required,
-            "schema": with_nullable(param.schema, param.nullable),
+            "schema": schema,
         }
-        if param.description:
-            entry["description"] = param.description
+        if location == "query" and "enum" in schema.get("items", {}):
+            entry["style"], entry["explode"] = "form", False
+        if description:
+            entry["description"] = description
         if key in result:
             result[key]["required"] = result[key]["required"] or entry["required"]
             if "description" in entry:
@@ -156,9 +292,14 @@ def build_parameters(params: list[Param], route: Route, route_paths: list[str]) 
 
     for name in path_parameters(route.path):
         if ("path", name) not in result:
-            documented_param = documented.get(name)
-            schema = dict(documented_param.schema) if documented_param else {"type": "string"}
-            result[("path", name)] = {"name": name, "in": "path", "required": True, "schema": schema}
+            entry = {"name": name, "in": "path", "required": True, "schema": {"type": "string"}}
+            if name in documented:
+                entry["schema"] = dict(documented[name].schema)
+            elif found := path_index.lookup(to_openapi_path(route.path), name) if path_index else None:
+                entry["schema"] = dict(found[0])
+                if found[1]:
+                    entry["description"] = found[1]
+            result[("path", name)] = entry
 
     order = {"path": 0, "query": 1}
     return [result[key] for key in sorted(result, key=lambda k: (order[k[0]], k[1]))]
@@ -185,16 +326,38 @@ def build_operation_id(section: Section, route_index: int, route: Route, taken: 
     return candidate
 
 
-def build_responses(section: Section) -> dict:
-    responses: dict[str, Any] = {
-        "200": {
-            "description": "Successful response",
-            "content": {CONTENT_TYPE: {"schema": {"type": "object"}}},
-        }
-    }
-    for code in sorted(section.errors):
-        responses[code] = {"description": section.errors[code]}
+def build_responses(section: Section, used_errors: set[str]) -> dict:
+    status = section.success_status
+    success: dict[str, Any] = {"description": SUCCESS_DESCRIPTIONS.get(status, "Successful response")}
+    if status != "204":
+        schema = "JsonApiCollection" if section.key.endswith("__index") else "JsonApiDocument"
+        media: dict[str, Any] = {"schema": {"$ref": f"{SCHEMA_REF}{schema}"}}
+        if section.response_example is not None:
+            media["example"] = section.response_example
+        success["content"] = {CONTENT_TYPE: media}
+    responses: dict[str, Any] = {status: success}
+    for code in sorted({*section.errors, *GLOBAL_ERRORS}):
+        description = section.errors.get(code)
+        if code in ERROR_PHRASES and description in (None, ERROR_PHRASES[code]):
+            responses[code] = {"$ref": f"{RESPONSE_REF}Error{code}"}
+            used_errors.add(code)
+        else:
+            responses[code] = {"description": description, "content": ERROR_CONTENT}
     return responses
+
+
+def build_components(used_errors: set[str]) -> dict[str, Any]:
+    return {
+        "schemas": copy.deepcopy(COMPONENT_SCHEMAS),
+        "responses": {
+            f"Error{code}": {
+                "description": GLOBAL_ERRORS.get(code, ERROR_PHRASES[code]),
+                "content": ERROR_CONTENT,
+            }
+            for code in sorted(used_errors)
+        },
+        "securitySchemes": {"apiKeyAuth": {"type": "apiKey", "in": "header", "name": "x-api-key"}},
+    }
 
 
 def build_spec(documentation: Documentation, product_version: str, version: str = "") -> dict[str, Any]:
@@ -202,27 +365,35 @@ def build_spec(documentation: Documentation, product_version: str, version: str 
     paths: dict[str, dict[str, Any]] = {}
     used_groups: set[str] = set()
     taken_ids: set[str] = set()
+    path_index = PathParamIndex(documentation.sections)
+    used_errors: set[str] = set()
 
     for section in documentation.sections:
         group = documentation.groups.get(section.group_key)
         tag = group.name if group else pascal(re.sub(r"^apiv1", "", section.group_key)) or "General"
         route_paths = [route.path for route in section.routes]
+        fallback_summary = next((route.summary for route in section.routes if route.summary), "")
         for index, route in enumerate(section.routes):
             path = to_openapi_path(route.path)
             if route.method in paths.get(path, {}):
                 continue
             operation: dict[str, Any] = {
                 "operationId": build_operation_id(section, index, route, taken_ids),
-                "summary": route.summary or f"{route.method.upper()} {path}",
+                "summary": route.summary or fallback_summary or f"{route.method.upper()} {path}",
                 "tags": [tag],
             }
             if section.description:
                 operation["description"] = section.description
-            operation["parameters"] = build_parameters(section.params, route, route_paths)
-            body = build_request_body(section.params) if route.method in BODY_METHODS else None
+            operation["parameters"] = build_parameters(section.params, route, route_paths, path_index)
+            bulk = (
+                section.bulk_create
+                and route.method == "post"
+                and (not section.bulk_create_nested_only or "/relationships/" in route.path)
+            )
+            body = build_request_body(section.params, bulk) if route.method in BODY_METHODS else None
             if body:
                 operation["requestBody"] = body
-            operation["responses"] = build_responses(section)
+            operation["responses"] = build_responses(section, used_errors)
             paths.setdefault(path, {})[route.method] = operation
             used_groups.add(tag)
 
@@ -246,6 +417,7 @@ def build_spec(documentation: Documentation, product_version: str, version: str 
             "version": version,
             PRODUCT_VERSION_KEY: product_version,
             "description": DESCRIPTION,
+            "contact": {"name": "ITGlue-OpenAPI", "url": f"{REPOSITORY_URL}/issues"},
         },
         "externalDocs": {"description": "Official IT Glue API documentation", "url": SOURCE_URL},
         "servers": [
@@ -255,8 +427,6 @@ def build_spec(documentation: Documentation, product_version: str, version: str 
         ],
         "tags": tags,
         "paths": ordered_paths,
-        "components": {
-            "securitySchemes": {"apiKeyAuth": {"type": "apiKey", "in": "header", "name": "x-api-key"}}
-        },
+        "components": build_components(used_errors),
         "security": [{"apiKeyAuth": []}],
     }

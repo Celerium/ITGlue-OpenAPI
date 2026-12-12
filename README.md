@@ -75,9 +75,10 @@ flowchart LR
 
 - Every documented route (including alternative routes such as `/organizations/:organization_id/relationships/...`)
 - Summaries, descriptions and resource groups (as tags)
-- Path and query parameters with types, enums, required and nullable flags
-- JSON:API request bodies (nested `data[attributes][...]` fields and bulk arrays)
-- Documented error responses
+- Path and query parameters with types, enums (comma-separated `include` / `sort` values become arrays), bounds, required and nullable flags
+- JSON:API request bodies (nested `data[attributes][...]` fields, arrays, and bulk create as an object or an array)
+- Documented success status codes (for example `204` for deletes), JSON:API response schemas and documented response examples
+- Documented error responses, plus the globally documented `403` and `429` responses (shared in `components`)
 - `x-api-key` authentication and the US / EU / AU servers
 
 ## 🚀 Run it yourself
@@ -136,7 +137,7 @@ Running the same command again reports `No API changes detected` and leaves the 
 | `--product-version X.Y.Z` | Use this product version instead of reading the release notes |
 | `--force` | Write even if nothing changed, or if the safety net tripped |
 | `--github-output PATH` | Append `changed`, `version`, `tag`, ... for GitHub Actions |
-| `--source-url URL` / `--release-notes-url URL` | Read the documentation from somewhere else (for example a saved copy) |
+| `--source-url URL` / `--release-notes-url URL` | Read the documentation from somewhere else: an `http(s)` URL, a `file:///` URI or a local path (for example a saved copy) |
 
 `python -m itglue_openapi` works the same as the `itglue-openapi` command.
 

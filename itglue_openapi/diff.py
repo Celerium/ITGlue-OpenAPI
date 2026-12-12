@@ -48,14 +48,18 @@ def flatten_schema(schema: dict[str, Any], prefix: str = "") -> dict[str, dict[s
     required = set(schema.get("required", []))
     for name, child in schema.get("properties", {}).items():
         path = f"{prefix}.{name}" if prefix else name
+        # Bulk-capable bodies are `oneOf` [object, array of object]; the object variant carries the fields.
+        variants = child.get("oneOf") or [child]
+        shape = variants[0]
+        kind = " | ".join(str(v.get("type")) for v in variants) if len(variants) > 1 else shape.get("type")
         flat[path] = {
-            "type": child.get("type"),
-            "enum": child.get("enum"),
-            "nullable": child.get("nullable", False),
+            "type": kind,
+            "enum": shape.get("enum"),
+            "nullable": shape.get("nullable", False),
             "required": name in required,
-            "description": child.get("description"),
+            "description": shape.get("description"),
         }
-        flat.update(flatten_schema(child, path))
+        flat.update(flatten_schema(shape, path))
     items = schema.get("items")
     if isinstance(items, dict):
         flat.update(flatten_schema(items, f"{prefix}[]"))

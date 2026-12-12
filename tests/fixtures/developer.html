@@ -17,6 +17,7 @@
 <article>
 <div class="methodDetails">
 <p>Returns a list of passwords. See <a href="https://example.com/sorting">sorting</a> and <code>filter</code>.</p>
+<p>Example return value:</p><pre class="ruby">{"data": []}</pre>
 <h2>Supported Formats</h2>
 <div class="method-format">  json</div>
 <h2>Errors</h2>
@@ -57,6 +58,17 @@ Notes: Comma separated values
 <td><strong>filter[id] </strong><br/><small>optional</small></td>
 <td><div><strong>Validations:</strong></div><ul><li><p>Must be a number.</p></li></ul></td>
 </tr>
+<tr><td><strong>filter[range] </strong><br/><small>optional</small></td>
+<td><p>To filter on a specific range, supply two comma-separated values (e.g. “2, 10”).</p>
+<ul><li><p>Must be a Hash</p></li></ul></td></tr>
+<tr><td><strong>filter[range][id] </strong><br/><small>optional</small></td>
+<td><ul><li><p>Must be a number.</p></li></ul></td></tr>
+<tr><td><strong>page[size] </strong><br/><small>optional</small></td>
+<td><ul><li><p>Must be a number.</p></li></ul></td></tr>
+<tr><td><strong>page[number] </strong><br/><small>optional</small></td>
+<td><ul><li><p>Must be a number.</p></li></ul>
+<pre class="prettyprint lang-yaml">Notes: Must be a value between 1 and 5 (inclusive).
+</pre></td></tr>
 <tr>
 <td><strong>sort </strong><br/><small>optional</small></td>
 <td><div><strong>Validations:</strong></div><ul><li><p>Must be one of: <code>name</code> , <code>created_at</code> .</p></li></ul>
@@ -76,10 +88,11 @@ Comma separated values
 <h1>POST /passwords</h1>
 <div class="subtitle">Create a password.</div>
 <h1>POST /organizations/:organization_id/relationships/passwords</h1>
-<div class="subtitle">Create a password for a particular organization.</div>
+<div class="subtitle"></div>
 <article>
 <div class="methodDetails">
-<p>Creates a password.</p>
+<p>Creates a password. Use the nested relationships route to add multiple passwords to an organization in bulk.</p>
+<p>To create multiple passwords, the JSON object will look something like:</p>
 <pre class="ruby">{
   <span class="ruby-value">"data":</span> { "type": "passwords" }
 }
@@ -124,6 +137,10 @@ Comma separated values
 <td><strong>data[attributes][name] </strong><br/><small>required</small></td>
 <td><ul><li><p>Must be a String</p></li></ul></td>
 </tr>
+<tr><td><strong>data[attributes][id] </strong><br/><small>required</small></td>
+<td><ul><li><p>Must be a number.</p></li></ul>
+<pre class="prettyprint lang-yaml">Param Type: In URL
+</pre></td></tr>
 <tr>
 <td><strong>data[attributes][url] </strong><br/><small>optional , nil allowed</small></td>
 <td><p>Login URL</p><ul><li><p>Must be a String</p></li></ul></td>
@@ -190,9 +207,77 @@ Comma separated values
 <td><strong>attributes[organization_id] </strong><br/><small>required</small></td>
 <td><ul><li><p>Must be a number.</p></li></ul></td>
 </tr>
+<tr><td><strong>attributes[attachment] </strong><br/><small>optional</small></td>
+<td><p>A JSON with Base64 encoded content as following:</p>
+<pre>"attachment": {
+  "content": "&lt;Base64&gt;",
+  "file_name": "test.png"
+}</pre>
+<div><strong>Validations:</strong></div>
+<ul><li><p>Must be one of: <code>Hash</code>, <code>File</code>.</p></li></ul></td></tr>
 </tbody>
 </table>
 </div>
 </article>
 </div>
+
+<div class="page__apiv1passwords__bulk_update hidden">
+<h1>PATCH /passwords</h1>
+<div class="subtitle">Update multiple passwords.</div>
+<article><div class="methodDetails"><p>Bulk update.</p>
+<h2>Params</h2>
+<table class="table table-bordered"><tbody>
+<tr><td><strong>organization_id </strong><br/><small>required</small></td>
+<td><p>Only required for nested relationships route</p><ul><li><p>Must be a number.</p></li></ul>
+<pre class="prettyprint lang-yaml">Param Type: In URL
+</pre></td></tr>
+<tr><td><strong>data </strong><br/><small>required</small></td>
+<td><ul><li><p>Must be an Array of nested elements</p></li></ul>
+<pre class="prettyprint lang-yaml">Param Type: JSON Body Param
+</pre></td></tr>
+<tr><td><strong>data[type] </strong><br/><small>required</small></td>
+<td><ul><li><p>Must be one of: <code>passwords</code>.</p></li></ul></td></tr>
+<tr><td><strong>data[attributes] </strong><br/><small>required</small></td>
+<td><ul><li><p>Must be a Hash</p></li></ul></td></tr>
+<tr><td><strong>data[attributes][id] </strong><br/><small>required</small></td>
+<td><ul><li><p>Must be a Integer</p></li></ul></td></tr>
+<tr><td><strong>copilot_smart_assist </strong><br/><small>optional</small></td>
+<td><p>Set to true for Copilot Smart Assist initiated bulk updates.</p>
+<ul><li><p>Must be one of: <code>true</code>, <code>false</code>.</p></li></ul>
+<pre class="prettyprint lang-yaml">Param Type: In URL or JSON body root
+</pre></td></tr>
+</tbody></table></div></article></div>
+
+<div class="page__apiv1passwords__show hidden">
+<h1>GET /passwords/:id</h1>
+<div class="subtitle">Get a password.</div>
+<article><div class="methodDetails"><p>Returns a single password.</p>
+<h2>Params</h2>
+<table class="table table-bordered"><tbody>
+<tr><td><strong>id </strong><br/><small>required</small></td>
+<td><ul><li><p>Must be a number.</p></li></ul>
+<pre class="prettyprint lang-yaml">Param Type: In URL
+</pre></td></tr>
+</tbody></table></div></article></div>
+
+<div class="page__apiv1passwords__update hidden">
+<h1>PATCH /passwords/:id</h1>
+<div class="subtitle">Update a password.</div>
+<article><div class="methodDetails"><p>Updates a password.</p>
+<h2>Params</h2>
+<table class="table table-bordered"><tbody>
+<tr><td><strong>data </strong><br/><small>required</small></td>
+<td><ul><li><p>Must be a Hash</p></li></ul>
+<pre class="prettyprint lang-yaml">Param Type: JSON Body Param
+</pre></td></tr>
+<tr><td><strong>data[type] </strong><br/><small>required</small></td>
+<td><ul><li><p>Must be one of: <code>passwords</code>.</p></li></ul></td></tr>
+</tbody></table></div></article></div>
+
+<div class="page__apiv1passwords__destroy hidden">
+<h1>DELETE /passwords/:id</h1>
+<div class="subtitle">Delete a password.</div>
+<article><div class="methodDetails">
+<p>Destroys a single password with its ID. Returns a 204 status code if successful.</p>
+</div></article></div>
 </body></html>
