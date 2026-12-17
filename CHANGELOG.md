@@ -3,6 +3,33 @@
 Every change detected in the [IT Glue API documentation](https://api.itglue.com/developer/) is recorded here,
 newest first. Versions follow the IT Glue product version; see the README for details.
 
+## 1.118.134.20261217 - 2026-12-17
+
+IT Glue product version **1.118.134** · [API documentation](https://api.itglue.com/developer/)
+
+**212** operations in total — 3 added, 0 removed, 4 modified.
+
+### Added endpoints
+- `DELETE /contacts/{id}`
+- `DELETE /organizations/{organization_id}/relationships/contacts/{id}`
+- `POST /contacts/{id}/copy`
+
+### Modified endpoints
+- `GET /contacts`
+  - parameter `include` (query): description changed
+- `GET /contacts/{id}`
+  - description changed
+  - parameter added: `track_view` (query, optional)
+  - parameter added: `version_id` (query, optional)
+  - parameter `include` (query): description changed
+- `GET /organizations/{organization_id}/relationships/contacts`
+  - parameter `include` (query): description changed
+- `GET /organizations/{organization_id}/relationships/contacts/{id}`
+  - description changed
+  - parameter added: `track_view` (query, optional)
+  - parameter added: `version_id` (query, optional)
+  - parameter `include` (query): description changed
+
 ## 1.118.134 - 2026-12-12
 
 IT Glue product version **1.118.134** · [API documentation](https://api.itglue.com/developer/)

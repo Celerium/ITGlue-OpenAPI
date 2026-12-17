@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "IT Glue API",
-    "version": "1.118.134",
+    "version": "1.118.134.20261217",
     "x-itglue-product-version": "1.118.134",
     "description": "Unofficial, best-effort OpenAPI specification generated from the official IT Glue developer documentation. It is not published or endorsed by IT Glue or Kaseya.\n\n- Documentation: https://api.itglue.com/developer/\n- Pagination: https://help.itglue.kaseya.com/help/Content/1-admin/it-glue-api/pagination-in-the-it-glue-api.html\n- Sorting and filtering: https://help.itglue.kaseya.com/help/Content/1-admin/it-glue-api/sorting-and-filtering-in-the-it-glue-api.html\n- Generator and change history: https://github.com/Celerium/ITGlue-OpenAPI\n\nRequests authenticate with the `x-api-key` header. Payloads use `Content-Type: application/vnd.api+json`.\n\nThe version of this document follows the IT Glue product version (see the release notes). When the API changes without a product version change, the current date (`YYYYMMDD`) is appended.",
     "contact": {
@@ -4375,6 +4375,7 @@
                 "type": "string",
                 "enum": [
                   "adapters_resources",
+                  "adapters_resources_errors",
                   "location",
                   "passwords",
                   "attachments",
@@ -4388,7 +4389,7 @@
             },
             "style": "form",
             "explode": false,
-            "description": "Notes: Comma separated values\n\nAllowed values: `adapters_resources`, `location`, `passwords`, `attachments`, `tickets`, `distinct_remote_contacts`, `resource_fields`, `user_resource_accesses`, `group_resource_accesses`"
+            "description": "Notes: Comma separated values\n\nAllowed values: `adapters_resources`, `adapters_resources_errors`, `location`, `passwords`, `attachments`, `tickets`, `distinct_remote_contacts`, `resource_fields`, `user_resource_accesses`, `group_resource_accesses`"
           },
           {
             "name": "page[number]",
@@ -5148,7 +5149,7 @@
         "tags": [
           "Contacts"
         ],
-        "description": "Returns the details of an existing contact.\n\nExample return value:\n\n```\n{\n  \"data\": {\n    \"id\": \"72\",\n    \"type\": \"contacts\",\n    \"attributes\": {\n      \"organization-id\": 2,\n      \"organization-name\": \"Happy Frog\",\n      \"name\": \"Robert Storts\",\n      \"first-name\": \"Robert\",\n      \"last-name\": \"Storts\",\n      \"title\": \"Director of IT\",\n      \"contact-type-id\": 24,\n      \"contact-type-name\": \"Approver\",\n      \"location-id\": null,\n      \"location-name\": null,\n      \"important\": null,\n      \"notes\": null,\n      \"created-at\": \"2016-09-12T19:10:26.000Z\",\n      \"updated-at\": \"2016-09-12T19:10:26.000Z\",\n      \"contact-emails\": [\n        {\n          \"value\": \"robert@happyfrog.itglue.com\",\n          \"primary\": true,\n          \"label-name\": \"Work\"\n        }\n      ],\n      \"contact-phones\": [\n        {\n          \"value\": \"4155552156\",\n          \"extension\": null,\n          \"primary\": true,\n          \"label-name\": \"Work\",\n          \"label-type\": \"phone\",\n          \"formatted-value\": \"(415) 555-2156\"\n        },\n        {\n          \"value\": \"8134890123\",\n          \"extension\": null,\n          \"primary\": false,\n          \"label-name\": \"Cell\",\n          \"label-type\": \"phone\",\n          \"formatted-value\": \"(813) 489-0123\"\n        }\n      ]\n    },\n    \"relationships\": {\n      \"attachments\": {\n        \"data\": [\n          {\n            \"id\": \"1\",\n            \"type\": \"attachments\"\n          }\n        ]\n      }\n    },\n    \"included\": [\n      {\n        \"id\": \"1\",\n        \"type\": \"attachments\",\n        \"attributes\": {\n          \"name\": \"xxx.txt\",\n          \"attachment-file-name\": \"xxx.txt\",\n          \"attachment-content-type\": \"text/x-ruby-script\",\n          \"attachment-file-size\": 314368,\n          \"ext\": \"txt\",\n          \"viewable\": true,\n          \"download-url\": \"/download/url\",\n          \"created-at\": \"2018-03-01T23:14:18.000Z\",\n          \"updated-at\": \"2018-03-01T23:14:18.000Z\"\n        }\n      }\n    ]\n  }\n}\n```",
+        "description": "Returns the details of an existing contact.\n\nWith “version_id”, the contact and its emails and phones are returned as they were at that version, and “live-version” is false. The version must be one of this contact's, and not its create version, or the response is a 404. Integrations and sync data are always live.\n\n“integrations.spanning” and “integrations.datto” are the contact's Spanning Backup and Datto SaaS Protection data, formatted as the IT Glue contact page renders them. Like the rest of “integrations” they are returned by this endpoint only, not by the contacts list, and they are null unless the request includes “resource_fields”. Dates are in the requesting user's time zone. “indicator” is the status word a status dot is drawn for, and is null on fields that have none. A Spanning field's “group” is the backup it belongs to, null on the status row. “columns” is the contact page table's header row; Compare Data uses “compare-columns”, which adds “Last Backup Status”. Datto table rows are keyed by the entries of “compare-columns”.\n\n“contact” inside “it-glue”, “office365” and “network-glue” is what that source holds for the contact on its own, with no fallback to another source: one column each of Compare Data. A null or empty value means the source holds nothing. “office365.entra” is null unless the Office 365 adapter syncs enhanced Azure AD data. “office365.mailbox” is null unless the request includes “resource_fields”, like “spanning” and “datto”. “tickets-count” is null when the user may not list tickets.\n\nEvery date under “integrations” is formatted as the IT Glue contact page renders it, so none of them need parsing. The three “network-glue.active-directory” dates, like “spanning” and “datto”, are in the requesting user's time zone; a request authenticated by API key has no user and so renders them in UTC. The two “office365.entra” dates are the exception: they keep the offset Microsoft sent, which is UTC, and are never moved into the user's zone. This matches the Rails page, which treats that block the same way.\n\nEvery email and phone, here and under “resolved-profile”, carries “updated-at”, “last-synced-at” and “adapter-name”: the account's own name for the integration the value came from, “Network Glue” for one the directory holds, and null for one no integration syncs. The logos are not repeated per value; the block that names the same integration carries them. A contact's own row has both an “updated-at” and an “adapter-name” when an integration syncs it, so it is “adapter-name”, not the pair of timestamps, that says where a value came from. An integration that has let go of the record names nothing, as though the row were the contact's own.\n\n```\n\"it-glue\": {\n  \"contact\": {\n    \"name\": \"Robert Storts\",\n    \"title\": \"Director of IT\",\n    \"emails\": [\n      {\n        \"value\": \"robert@happyfrog.itglue.com\",\n        \"label\": \"Work Email\",\n        \"updated-at\": \"2026-09-12T19:10:26.000Z\",\n        \"last-synced-at\": null,\n        \"adapter-name\": null\n      }\n    ],\n    \"phones\": [\n      {\n        \"value\": \"4155552156\",\n        \"formatted-value\": \"(415) 555-2156\",\n        \"label\": \"Work Phone\",\n        \"ext\": null,\n        \"updated-at\": \"2026-09-12T19:10:26.000Z\",\n        \"last-synced-at\": null,\n        \"adapter-name\": \"Happy Frog ConnectWise\"\n      }\n    ]\n  }\n},\n\"office365\": {\n  \"adapter-name\": \"Happy Frog Microsoft 365\",\n  \"logo\": {\n    \"regular\": \"/developer/images/integration-logos/microsoft.png\",\n    \"small\": \"/developer/images/integration-logos/microsoft-small.png\"\n  },\n  \"entra\": { \"status\": \"Active\", \"last-logon\": \"Oct 1, 2026\", \"last-password-change\": \"Aug 14, 2026\" },\n  \"mailbox\": { \"usage\": null, \"aliases\": [] },\n  \"contact\": {\n    \"name\": \"Robert Storts\",\n    \"title\": \"IT Director\",\n    \"emails\": [\n      {\n        \"value\": \"robert@happyfrog.onmicrosoft.com\",\n        \"label\": \"Email\",\n        \"updated-at\": null,\n        \"last-synced-at\": \"2026-09-28T08:00:00.000Z\",\n        \"adapter-name\": \"Happy Frog Microsoft 365\"\n      }\n    ],\n    \"phones\": [\n      {\n        \"value\": \"+14155552156\",\n        \"formatted-value\": \"+1 (415) 555-2156\",\n        \"label\": \"Mobile Phone\",\n        \"ext\": null,\n        \"updated-at\": null,\n        \"last-synced-at\": \"2026-09-28T08:00:00.000Z\",\n        \"adapter-name\": \"Happy Frog Microsoft 365\"\n      }\n    ]\n  }\n},\n\"network-glue\": {\n  \"active-directory\": {\n    \"status\": \"Active\",\n    \"last-logon\": \"Oct 1, 2026\",\n    \"last-password-reset\": \"Aug 14, 2026\",\n    \"password-expires\": \"Dec 30, 2026\"\n  },\n  \"contact\": { \"name\": \"Robert Storts\", \"title\": null, \"email\": \"rstorts@happyfrog.local\", \"phones\": [] }\n}\n```\n\n“synced-with-items”, “adapter-capabilities” and “network-glue-sync” drive the Synced With header and sync panel, and are returned by this endpoint only. Each item's “status” is “error”, “disabled”, “pull_pending” or “enabled”, in that order of precedence. “adapter-capabilities” says, per adapters resource id, which sync actions the signed-in user may use, with every condition the IT Glue sync panel checks already applied; the flags are false and “manage-url” (the Manage link into the integration) is null on API key requests. All three blocks are null for My Glue users. “sync-disabled” and “has-sync-data” are returned by the contacts list too.\n\n```\n\"spanning\": {\n  \"title\": \"Spanning Backup for Microsoft 365\",\n  \"origin\": \"Microsoft 365\",\n  \"fields\": [\n    { \"name\": \"Spanning Status\", \"value\": \"Protected\", \"indicator\": null, \"group\": null },\n    { \"name\": \"Mail Backup Status\", \"value\": \"Successful\", \"indicator\": \"successful\", \"group\": \"Mail Backup\" },\n    { \"name\": \"Last Mail Backup\", \"value\": \"Aug 1, 2026 - 4:30 pm\", \"indicator\": null, \"group\": \"Mail Backup\" },\n    { \"name\": \"Total Mail Size\", \"value\": \"8.4 GB\", \"indicator\": null, \"group\": \"Mail Backup\" }\n  ]\n},\n\"datto\": {\n  \"title\": \"Datto SaaS Protection Backup Information\",\n  \"fields\": [\n    { \"name\": \"Product Type\", \"value\": \"Microsoft 365\", \"indicator\": null },\n    { \"name\": \"Protection Status\", \"value\": \"Protected\", \"indicator\": \"protected\" },\n    { \"name\": \"Mail Backup Size\", \"value\": \"Not Applicable\", \"indicator\": null }\n  ],\n  \"table\": {\n    \"name\": \"Backup Data By App\",\n    \"columns\": [\"Microsoft 365 Service\", \"Last Backup Date\"],\n    \"compare-columns\": [\"Microsoft 365 Service\", \"Last Backup Date\", \"Last Backup Status\"],\n    \"rows\": [\n      {\n        \"Microsoft 365 Service\": \"Microsoft Exchange\",\n        \"Last Backup Date\": \"Aug 1, 2026 - 4:30 pm\",\n        \"Last Backup Status\": \"Protected\"\n      }\n    ]\n  }\n}\n```\n\nExample return value:\n\n```\n{\n  \"data\": {\n    \"id\": \"72\",\n    \"type\": \"contacts\",\n    \"attributes\": {\n      \"organization-id\": 2,\n      \"organization-name\": \"Happy Frog\",\n      \"name\": \"Robert Storts\",\n      \"first-name\": \"Robert\",\n      \"last-name\": \"Storts\",\n      \"title\": \"Director of IT\",\n      \"contact-type-id\": 24,\n      \"contact-type-name\": \"Approver\",\n      \"location-id\": null,\n      \"location-name\": null,\n      \"important\": null,\n      \"notes\": null,\n      \"created-at\": \"2016-09-12T19:10:26.000Z\",\n      \"updated-at\": \"2016-09-12T19:10:26.000Z\",\n      \"contact-emails\": [\n        {\n          \"value\": \"robert@happyfrog.itglue.com\",\n          \"primary\": true,\n          \"label-name\": \"Work\"\n        }\n      ],\n      \"contact-phones\": [\n        {\n          \"value\": \"4155552156\",\n          \"extension\": null,\n          \"primary\": true,\n          \"label-name\": \"Work\",\n          \"label-type\": \"phone\",\n          \"formatted-value\": \"(415) 555-2156\"\n        },\n        {\n          \"value\": \"8134890123\",\n          \"extension\": null,\n          \"primary\": false,\n          \"label-name\": \"Cell\",\n          \"label-type\": \"phone\",\n          \"formatted-value\": \"(813) 489-0123\"\n        }\n      ],\n      \"sync-disabled\": false,\n      \"has-sync-data\": true,\n      \"synced-with-items\": [\n        {\n          \"id\": 91,\n          \"name\": \"Spanning\",\n          \"full-name\": \"Spanning Backup\",\n          \"status\": \"enabled\",\n          \"orphaned\": false,\n          \"adapter-active\": true,\n          \"last-pulled-at\": \"2026-09-28T09:00:00.000Z\",\n          \"pending-push\": false,\n          \"pushed\": true,\n          \"logo\": {\n            \"regular\": \"/developer/images/integration-logos/connect_wise.png\",\n            \"small\": \"/developer/images/integration-logos/connect_wise-small.png\"\n          }\n        },\n        {\n          \"id\": null,\n          \"name\": \"Network Glue\",\n          \"status\": \"enabled\",\n          \"logo\": null\n        }\n      ],\n      \"adapter-capabilities\": {\n        \"91\": {\n          \"can-compare\": true,\n          \"can-pull-single-resource\": true,\n          \"can-toggle-sync\": false,\n          \"manage-url\": null\n        }\n      },\n      \"network-glue-sync\": {\n        \"last-synced-at\": \"2026-09-28T08:00:00.000Z\",\n        \"orphaned\": false\n      }\n    },\n    \"relationships\": {\n      \"attachments\": {\n        \"data\": [\n          {\n            \"id\": \"1\",\n            \"type\": \"attachments\"\n          }\n        ]\n      }\n    },\n    \"included\": [\n      {\n        \"id\": \"1\",\n        \"type\": \"attachments\",\n        \"attributes\": {\n          \"name\": \"xxx.txt\",\n          \"attachment-file-name\": \"xxx.txt\",\n          \"attachment-content-type\": \"text/x-ruby-script\",\n          \"attachment-file-size\": 314368,\n          \"ext\": \"txt\",\n          \"viewable\": true,\n          \"download-url\": \"/download/url\",\n          \"created-at\": \"2018-03-01T23:14:18.000Z\",\n          \"updated-at\": \"2018-03-01T23:14:18.000Z\"\n        }\n      }\n    ]\n  }\n}\n```",
         "parameters": [
           {
             "name": "id",
@@ -5168,6 +5169,7 @@
                 "type": "string",
                 "enum": [
                   "adapters_resources",
+                  "adapters_resources_errors",
                   "location",
                   "passwords",
                   "attachments",
@@ -5184,7 +5186,25 @@
             },
             "style": "form",
             "explode": false,
-            "description": "Notes: Comma separated values\n\nAllowed values: `adapters_resources`, `location`, `passwords`, `attachments`, `tickets`, `distinct_remote_contacts`, `resource_fields`, `user_resource_accesses`, `group_resource_accesses`, `recent_versions`, `related_items`, `authorized_users`"
+            "description": "Notes: Comma separated values\n\nAllowed values: `adapters_resources`, `adapters_resources_errors`, `location`, `passwords`, `attachments`, `tickets`, `distinct_remote_contacts`, `resource_fields`, `user_resource_accesses`, `group_resource_accesses`, `recent_versions`, `related_items`, `authorized_users`"
+          },
+          {
+            "name": "track_view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "defaults to 'true'. 'false' skips the viewed activity log, for a second call made by the same page"
+          },
+          {
+            "name": "version_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Set the contact's version ID to return the contact as it was at that version"
           }
         ],
         "responses": {
@@ -5238,7 +5258,44 @@
                           "label-type": "phone",
                           "formatted-value": "(813) 489-0123"
                         }
-                      ]
+                      ],
+                      "sync-disabled": false,
+                      "has-sync-data": true,
+                      "synced-with-items": [
+                        {
+                          "id": 91,
+                          "name": "Spanning",
+                          "full-name": "Spanning Backup",
+                          "status": "enabled",
+                          "orphaned": false,
+                          "adapter-active": true,
+                          "last-pulled-at": "2026-09-28T09:00:00.000Z",
+                          "pending-push": false,
+                          "pushed": true,
+                          "logo": {
+                            "regular": "/developer/images/integration-logos/connect_wise.png",
+                            "small": "/developer/images/integration-logos/connect_wise-small.png"
+                          }
+                        },
+                        {
+                          "id": null,
+                          "name": "Network Glue",
+                          "status": "enabled",
+                          "logo": null
+                        }
+                      ],
+                      "adapter-capabilities": {
+                        "91": {
+                          "can-compare": true,
+                          "can-pull-single-resource": true,
+                          "can-toggle-sync": false,
+                          "manage-url": null
+                        }
+                      },
+                      "network-glue-sync": {
+                        "last-synced-at": "2026-09-28T08:00:00.000Z",
+                        "orphaned": false
+                      }
                     },
                     "relationships": {
                       "attachments": {
@@ -5441,6 +5498,100 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonApiDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteContacts",
+        "summary": "Delete a contact.",
+        "tags": [
+          "Contacts"
+        ],
+        "description": "Destroys a single contact by its ID. Returns a 204 status code if successful, with no body - unlike DELETE /api/contacts below, which deletes several and returns them. The contact's own emails, phones, attachments, passwords, tags, related items and verification requests go with it. Configurations keep their rows and have contact_id nulled by a background job, so a configuration that referenced the contact is not deleted.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          }
+        }
+      }
+    },
+    "/contacts/{id}/copy": {
+      "post": {
+        "operationId": "copyContacts",
+        "summary": "Copy a contact.",
+        "tags": [
+          "Contacts"
+        ],
+        "description": "Copies an existing contact, with its emails and phones, into one or more organizations. Works only with JWT authentication. Returns the created contacts if successful. A copy into another organization has no location. A restricted contact stays restricted, to the users and groups who can access the destination organization.\n\nThe request body must contain a JSON object, for example:\n\n```\n{\n  \"data\": {\n    \"type\": \"contacts\",\n    \"attributes\": {\n      \"organization-id\": 12\n    }\n  }\n}\n```\n\nor, to copy into several organizations:\n\n```\n{\n  \"data\": {\n    \"type\": \"contacts\",\n    \"attributes\": {\n      \"organization-ids\": [12, 13]\n    }\n  }\n}\n```",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful response",
@@ -18120,6 +18271,7 @@
                 "type": "string",
                 "enum": [
                   "adapters_resources",
+                  "adapters_resources_errors",
                   "location",
                   "passwords",
                   "attachments",
@@ -18133,7 +18285,7 @@
             },
             "style": "form",
             "explode": false,
-            "description": "Notes: Comma separated values\n\nAllowed values: `adapters_resources`, `location`, `passwords`, `attachments`, `tickets`, `distinct_remote_contacts`, `resource_fields`, `user_resource_accesses`, `group_resource_accesses`"
+            "description": "Notes: Comma separated values\n\nAllowed values: `adapters_resources`, `adapters_resources_errors`, `location`, `passwords`, `attachments`, `tickets`, `distinct_remote_contacts`, `resource_fields`, `user_resource_accesses`, `group_resource_accesses`"
           },
           {
             "name": "page[number]",
@@ -18824,7 +18976,7 @@
         "tags": [
           "Contacts"
         ],
-        "description": "Returns the details of an existing contact.\n\nExample return value:\n\n```\n{\n  \"data\": {\n    \"id\": \"72\",\n    \"type\": \"contacts\",\n    \"attributes\": {\n      \"organization-id\": 2,\n      \"organization-name\": \"Happy Frog\",\n      \"name\": \"Robert Storts\",\n      \"first-name\": \"Robert\",\n      \"last-name\": \"Storts\",\n      \"title\": \"Director of IT\",\n      \"contact-type-id\": 24,\n      \"contact-type-name\": \"Approver\",\n      \"location-id\": null,\n      \"location-name\": null,\n      \"important\": null,\n      \"notes\": null,\n      \"created-at\": \"2016-09-12T19:10:26.000Z\",\n      \"updated-at\": \"2016-09-12T19:10:26.000Z\",\n      \"contact-emails\": [\n        {\n          \"value\": \"robert@happyfrog.itglue.com\",\n          \"primary\": true,\n          \"label-name\": \"Work\"\n        }\n      ],\n      \"contact-phones\": [\n        {\n          \"value\": \"4155552156\",\n          \"extension\": null,\n          \"primary\": true,\n          \"label-name\": \"Work\",\n          \"label-type\": \"phone\",\n          \"formatted-value\": \"(415) 555-2156\"\n        },\n        {\n          \"value\": \"8134890123\",\n          \"extension\": null,\n          \"primary\": false,\n          \"label-name\": \"Cell\",\n          \"label-type\": \"phone\",\n          \"formatted-value\": \"(813) 489-0123\"\n        }\n      ]\n    },\n    \"relationships\": {\n      \"attachments\": {\n        \"data\": [\n          {\n            \"id\": \"1\",\n            \"type\": \"attachments\"\n          }\n        ]\n      }\n    },\n    \"included\": [\n      {\n        \"id\": \"1\",\n        \"type\": \"attachments\",\n        \"attributes\": {\n          \"name\": \"xxx.txt\",\n          \"attachment-file-name\": \"xxx.txt\",\n          \"attachment-content-type\": \"text/x-ruby-script\",\n          \"attachment-file-size\": 314368,\n          \"ext\": \"txt\",\n          \"viewable\": true,\n          \"download-url\": \"/download/url\",\n          \"created-at\": \"2018-03-01T23:14:18.000Z\",\n          \"updated-at\": \"2018-03-01T23:14:18.000Z\"\n        }\n      }\n    ]\n  }\n}\n```",
+        "description": "Returns the details of an existing contact.\n\nWith “version_id”, the contact and its emails and phones are returned as they were at that version, and “live-version” is false. The version must be one of this contact's, and not its create version, or the response is a 404. Integrations and sync data are always live.\n\n“integrations.spanning” and “integrations.datto” are the contact's Spanning Backup and Datto SaaS Protection data, formatted as the IT Glue contact page renders them. Like the rest of “integrations” they are returned by this endpoint only, not by the contacts list, and they are null unless the request includes “resource_fields”. Dates are in the requesting user's time zone. “indicator” is the status word a status dot is drawn for, and is null on fields that have none. A Spanning field's “group” is the backup it belongs to, null on the status row. “columns” is the contact page table's header row; Compare Data uses “compare-columns”, which adds “Last Backup Status”. Datto table rows are keyed by the entries of “compare-columns”.\n\n“contact” inside “it-glue”, “office365” and “network-glue” is what that source holds for the contact on its own, with no fallback to another source: one column each of Compare Data. A null or empty value means the source holds nothing. “office365.entra” is null unless the Office 365 adapter syncs enhanced Azure AD data. “office365.mailbox” is null unless the request includes “resource_fields”, like “spanning” and “datto”. “tickets-count” is null when the user may not list tickets.\n\nEvery date under “integrations” is formatted as the IT Glue contact page renders it, so none of them need parsing. The three “network-glue.active-directory” dates, like “spanning” and “datto”, are in the requesting user's time zone; a request authenticated by API key has no user and so renders them in UTC. The two “office365.entra” dates are the exception: they keep the offset Microsoft sent, which is UTC, and are never moved into the user's zone. This matches the Rails page, which treats that block the same way.\n\nEvery email and phone, here and under “resolved-profile”, carries “updated-at”, “last-synced-at” and “adapter-name”: the account's own name for the integration the value came from, “Network Glue” for one the directory holds, and null for one no integration syncs. The logos are not repeated per value; the block that names the same integration carries them. A contact's own row has both an “updated-at” and an “adapter-name” when an integration syncs it, so it is “adapter-name”, not the pair of timestamps, that says where a value came from. An integration that has let go of the record names nothing, as though the row were the contact's own.\n\n```\n\"it-glue\": {\n  \"contact\": {\n    \"name\": \"Robert Storts\",\n    \"title\": \"Director of IT\",\n    \"emails\": [\n      {\n        \"value\": \"robert@happyfrog.itglue.com\",\n        \"label\": \"Work Email\",\n        \"updated-at\": \"2026-09-12T19:10:26.000Z\",\n        \"last-synced-at\": null,\n        \"adapter-name\": null\n      }\n    ],\n    \"phones\": [\n      {\n        \"value\": \"4155552156\",\n        \"formatted-value\": \"(415) 555-2156\",\n        \"label\": \"Work Phone\",\n        \"ext\": null,\n        \"updated-at\": \"2026-09-12T19:10:26.000Z\",\n        \"last-synced-at\": null,\n        \"adapter-name\": \"Happy Frog ConnectWise\"\n      }\n    ]\n  }\n},\n\"office365\": {\n  \"adapter-name\": \"Happy Frog Microsoft 365\",\n  \"logo\": {\n    \"regular\": \"/developer/images/integration-logos/microsoft.png\",\n    \"small\": \"/developer/images/integration-logos/microsoft-small.png\"\n  },\n  \"entra\": { \"status\": \"Active\", \"last-logon\": \"Oct 1, 2026\", \"last-password-change\": \"Aug 14, 2026\" },\n  \"mailbox\": { \"usage\": null, \"aliases\": [] },\n  \"contact\": {\n    \"name\": \"Robert Storts\",\n    \"title\": \"IT Director\",\n    \"emails\": [\n      {\n        \"value\": \"robert@happyfrog.onmicrosoft.com\",\n        \"label\": \"Email\",\n        \"updated-at\": null,\n        \"last-synced-at\": \"2026-09-28T08:00:00.000Z\",\n        \"adapter-name\": \"Happy Frog Microsoft 365\"\n      }\n    ],\n    \"phones\": [\n      {\n        \"value\": \"+14155552156\",\n        \"formatted-value\": \"+1 (415) 555-2156\",\n        \"label\": \"Mobile Phone\",\n        \"ext\": null,\n        \"updated-at\": null,\n        \"last-synced-at\": \"2026-09-28T08:00:00.000Z\",\n        \"adapter-name\": \"Happy Frog Microsoft 365\"\n      }\n    ]\n  }\n},\n\"network-glue\": {\n  \"active-directory\": {\n    \"status\": \"Active\",\n    \"last-logon\": \"Oct 1, 2026\",\n    \"last-password-reset\": \"Aug 14, 2026\",\n    \"password-expires\": \"Dec 30, 2026\"\n  },\n  \"contact\": { \"name\": \"Robert Storts\", \"title\": null, \"email\": \"rstorts@happyfrog.local\", \"phones\": [] }\n}\n```\n\n“synced-with-items”, “adapter-capabilities” and “network-glue-sync” drive the Synced With header and sync panel, and are returned by this endpoint only. Each item's “status” is “error”, “disabled”, “pull_pending” or “enabled”, in that order of precedence. “adapter-capabilities” says, per adapters resource id, which sync actions the signed-in user may use, with every condition the IT Glue sync panel checks already applied; the flags are false and “manage-url” (the Manage link into the integration) is null on API key requests. All three blocks are null for My Glue users. “sync-disabled” and “has-sync-data” are returned by the contacts list too.\n\n```\n\"spanning\": {\n  \"title\": \"Spanning Backup for Microsoft 365\",\n  \"origin\": \"Microsoft 365\",\n  \"fields\": [\n    { \"name\": \"Spanning Status\", \"value\": \"Protected\", \"indicator\": null, \"group\": null },\n    { \"name\": \"Mail Backup Status\", \"value\": \"Successful\", \"indicator\": \"successful\", \"group\": \"Mail Backup\" },\n    { \"name\": \"Last Mail Backup\", \"value\": \"Aug 1, 2026 - 4:30 pm\", \"indicator\": null, \"group\": \"Mail Backup\" },\n    { \"name\": \"Total Mail Size\", \"value\": \"8.4 GB\", \"indicator\": null, \"group\": \"Mail Backup\" }\n  ]\n},\n\"datto\": {\n  \"title\": \"Datto SaaS Protection Backup Information\",\n  \"fields\": [\n    { \"name\": \"Product Type\", \"value\": \"Microsoft 365\", \"indicator\": null },\n    { \"name\": \"Protection Status\", \"value\": \"Protected\", \"indicator\": \"protected\" },\n    { \"name\": \"Mail Backup Size\", \"value\": \"Not Applicable\", \"indicator\": null }\n  ],\n  \"table\": {\n    \"name\": \"Backup Data By App\",\n    \"columns\": [\"Microsoft 365 Service\", \"Last Backup Date\"],\n    \"compare-columns\": [\"Microsoft 365 Service\", \"Last Backup Date\", \"Last Backup Status\"],\n    \"rows\": [\n      {\n        \"Microsoft 365 Service\": \"Microsoft Exchange\",\n        \"Last Backup Date\": \"Aug 1, 2026 - 4:30 pm\",\n        \"Last Backup Status\": \"Protected\"\n      }\n    ]\n  }\n}\n```\n\nExample return value:\n\n```\n{\n  \"data\": {\n    \"id\": \"72\",\n    \"type\": \"contacts\",\n    \"attributes\": {\n      \"organization-id\": 2,\n      \"organization-name\": \"Happy Frog\",\n      \"name\": \"Robert Storts\",\n      \"first-name\": \"Robert\",\n      \"last-name\": \"Storts\",\n      \"title\": \"Director of IT\",\n      \"contact-type-id\": 24,\n      \"contact-type-name\": \"Approver\",\n      \"location-id\": null,\n      \"location-name\": null,\n      \"important\": null,\n      \"notes\": null,\n      \"created-at\": \"2016-09-12T19:10:26.000Z\",\n      \"updated-at\": \"2016-09-12T19:10:26.000Z\",\n      \"contact-emails\": [\n        {\n          \"value\": \"robert@happyfrog.itglue.com\",\n          \"primary\": true,\n          \"label-name\": \"Work\"\n        }\n      ],\n      \"contact-phones\": [\n        {\n          \"value\": \"4155552156\",\n          \"extension\": null,\n          \"primary\": true,\n          \"label-name\": \"Work\",\n          \"label-type\": \"phone\",\n          \"formatted-value\": \"(415) 555-2156\"\n        },\n        {\n          \"value\": \"8134890123\",\n          \"extension\": null,\n          \"primary\": false,\n          \"label-name\": \"Cell\",\n          \"label-type\": \"phone\",\n          \"formatted-value\": \"(813) 489-0123\"\n        }\n      ],\n      \"sync-disabled\": false,\n      \"has-sync-data\": true,\n      \"synced-with-items\": [\n        {\n          \"id\": 91,\n          \"name\": \"Spanning\",\n          \"full-name\": \"Spanning Backup\",\n          \"status\": \"enabled\",\n          \"orphaned\": false,\n          \"adapter-active\": true,\n          \"last-pulled-at\": \"2026-09-28T09:00:00.000Z\",\n          \"pending-push\": false,\n          \"pushed\": true,\n          \"logo\": {\n            \"regular\": \"/developer/images/integration-logos/connect_wise.png\",\n            \"small\": \"/developer/images/integration-logos/connect_wise-small.png\"\n          }\n        },\n        {\n          \"id\": null,\n          \"name\": \"Network Glue\",\n          \"status\": \"enabled\",\n          \"logo\": null\n        }\n      ],\n      \"adapter-capabilities\": {\n        \"91\": {\n          \"can-compare\": true,\n          \"can-pull-single-resource\": true,\n          \"can-toggle-sync\": false,\n          \"manage-url\": null\n        }\n      },\n      \"network-glue-sync\": {\n        \"last-synced-at\": \"2026-09-28T08:00:00.000Z\",\n        \"orphaned\": false\n      }\n    },\n    \"relationships\": {\n      \"attachments\": {\n        \"data\": [\n          {\n            \"id\": \"1\",\n            \"type\": \"attachments\"\n          }\n        ]\n      }\n    },\n    \"included\": [\n      {\n        \"id\": \"1\",\n        \"type\": \"attachments\",\n        \"attributes\": {\n          \"name\": \"xxx.txt\",\n          \"attachment-file-name\": \"xxx.txt\",\n          \"attachment-content-type\": \"text/x-ruby-script\",\n          \"attachment-file-size\": 314368,\n          \"ext\": \"txt\",\n          \"viewable\": true,\n          \"download-url\": \"/download/url\",\n          \"created-at\": \"2018-03-01T23:14:18.000Z\",\n          \"updated-at\": \"2018-03-01T23:14:18.000Z\"\n        }\n      }\n    ]\n  }\n}\n```",
         "parameters": [
           {
             "name": "id",
@@ -18853,6 +19005,7 @@
                 "type": "string",
                 "enum": [
                   "adapters_resources",
+                  "adapters_resources_errors",
                   "location",
                   "passwords",
                   "attachments",
@@ -18869,7 +19022,25 @@
             },
             "style": "form",
             "explode": false,
-            "description": "Notes: Comma separated values\n\nAllowed values: `adapters_resources`, `location`, `passwords`, `attachments`, `tickets`, `distinct_remote_contacts`, `resource_fields`, `user_resource_accesses`, `group_resource_accesses`, `recent_versions`, `related_items`, `authorized_users`"
+            "description": "Notes: Comma separated values\n\nAllowed values: `adapters_resources`, `adapters_resources_errors`, `location`, `passwords`, `attachments`, `tickets`, `distinct_remote_contacts`, `resource_fields`, `user_resource_accesses`, `group_resource_accesses`, `recent_versions`, `related_items`, `authorized_users`"
+          },
+          {
+            "name": "track_view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "defaults to 'true'. 'false' skips the viewed activity log, for a second call made by the same page"
+          },
+          {
+            "name": "version_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Set the contact's version ID to return the contact as it was at that version"
           }
         ],
         "responses": {
@@ -18923,7 +19094,44 @@
                           "label-type": "phone",
                           "formatted-value": "(813) 489-0123"
                         }
-                      ]
+                      ],
+                      "sync-disabled": false,
+                      "has-sync-data": true,
+                      "synced-with-items": [
+                        {
+                          "id": 91,
+                          "name": "Spanning",
+                          "full-name": "Spanning Backup",
+                          "status": "enabled",
+                          "orphaned": false,
+                          "adapter-active": true,
+                          "last-pulled-at": "2026-09-28T09:00:00.000Z",
+                          "pending-push": false,
+                          "pushed": true,
+                          "logo": {
+                            "regular": "/developer/images/integration-logos/connect_wise.png",
+                            "small": "/developer/images/integration-logos/connect_wise-small.png"
+                          }
+                        },
+                        {
+                          "id": null,
+                          "name": "Network Glue",
+                          "status": "enabled",
+                          "logo": null
+                        }
+                      ],
+                      "adapter-capabilities": {
+                        "91": {
+                          "can-compare": true,
+                          "can-pull-single-resource": true,
+                          "can-toggle-sync": false,
+                          "manage-url": null
+                        }
+                      },
+                      "network-glue-sync": {
+                        "last-synced-at": "2026-09-28T08:00:00.000Z",
+                        "orphaned": false
+                      }
                     },
                     "relationships": {
                       "attachments": {
@@ -19160,6 +19368,56 @@
           },
           "415": {
             "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteContactsForOrganizations",
+        "summary": "Delete a contact for a particular organization.",
+        "tags": [
+          "Contacts"
+        ],
+        "description": "Destroys a single contact by its ID. Returns a 204 status code if successful, with no body - unlike DELETE /api/contacts below, which deletes several and returns them. The contact's own emails, phones, attachments, passwords, tags, related items and verification requests go with it. Configurations keep their rows and have contact_id nulled by a background job, so a configuration that referenced the contact is not deleted.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Only required for nested relationships route"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
           },
           "422": {
             "$ref": "#/components/responses/Error422"
